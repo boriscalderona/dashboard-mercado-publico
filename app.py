@@ -14,16 +14,25 @@ BASE_DIR = Path(__file__).parent
 
 @st.cache_data
 def cargar_datos():
+    # Cargar DataFrames desde archivos Parquet
     df_licitacion = pd.read_parquet(BASE_DIR / "data" / "licitaciones.parquet")
     df_convenio = pd.read_parquet(BASE_DIR / "data" / "convenio_marco.parquet")
     df_trato = pd.read_parquet(BASE_DIR / "data" / "trato_directo.parquet")
     df_agil = pd.read_parquet(BASE_DIR / "data" / "compra_agil.parquet")
     
+    # Eliminar duplicados exactos por Código de Orden de Compra
+    df_licitacion = df_licitacion.drop_duplicates(subset=["codigoOC"])
+    df_convenio = df_convenio.drop_duplicates(subset=["codigoOC"])
+    df_trato = df_trato.drop_duplicates(subset=["codigoOC"])
+    df_agil = df_agil.drop_duplicates(subset=["codigoOC"])
+    
+    # Asignar explícitamente el mecanismo
     df_licitacion["Mecanismo"] = "Licitación Pública"
     df_convenio["Mecanismo"] = "Convenio Marco"
     df_trato["Mecanismo"] = "Trato Directo"
     df_agil["Mecanismo"] = "Compra Ágil"
     
+    # Unir todo en un único DataFrame
     df_total = pd.concat([df_licitacion, df_convenio, df_trato, df_agil], ignore_index=True)
     return df_total, df_licitacion, df_convenio, df_trato, df_agil
 
